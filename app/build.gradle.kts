@@ -8,14 +8,14 @@ val signProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 android {
-    namespace = "com.github.toober77.ytpostimage"
+    namespace = "com.github.toober77.mediasaver"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.github.toober77.ytpostimage"
+        applicationId = "com.github.toober77.mediasaver"
         minSdk = 28
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.10.0"
+        versionCode = 17
+        versionName = "2.0.0"
     }
     signingConfigs {
         create("release") {

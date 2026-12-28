@@ -16,6 +16,14 @@
     <string name="update_downloading">正在下載 %1$s</string>
     <string name="update_download_failed">下載失敗，請檢查網路後再試</string>
     <string name="update_perm_title">需要允許安裝</string>
-    <string name="update_perm_msg">要安裝新版本，請先允許 YTPostImage「安裝未知應用程式」。開啟後回到這裡，會自動繼續安裝。</string>
+    <string name="update_perm_msg">要安裝新版本，請先允許 MediaSaver「安裝未知應用程式」。開啟後回到這裡，會自動繼續安裝。</string>
     <string name="update_perm_open">前往設定</string>
+    <!-- github 版：提示文字包含 YouTube 社群貼文 -->
+    <string name="input_hint">貼上 YouTube 社群貼文、IG、Threads 或 FB 貼文連結</string>
+    <string name="hint_idle">複製連結後按右側按鈕，或從 YouTube／Instagram／Threads／Facebook 分享過來。</string>
+    <string name="err_invalid_link">這不是有效的貼文連結。請貼上 YouTube 社群貼文（youtube.com/post/Ugk…）、IG、Threads 或 FB 貼文的連結。</string>
+    <string name="err_http">YouTube 回應錯誤（HTTP %1$d），請稍後再試。</string>
+    <string name="err_consent">YouTube 要求先同意 Cookie／隱私條款（歐盟地區常見）。請先用瀏覽器開啟 YouTube 並同意後再試。</string>
+    <string name="err_no_images">這則貼文沒有圖片，或 YouTube 版面已變動導致無法解析（可能需要更新 App）。</string>
+    <string name="err_parse">解析貼文失敗，YouTube 版面可能已變動（可能需要更新 App）。</string>
 </resources>

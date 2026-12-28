@@ -16,7 +16,7 @@
     <application>
         <!-- v1.9.0：把下載到 cacheDir/updates 的 APK 交給系統安裝程式 -->
         <provider android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
+            android:authorities="${applicationId}.update_provider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>

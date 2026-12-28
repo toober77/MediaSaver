@@ -1,13 +1,22 @@
-# YTPostImage（YouTube 社群貼文／IG／Threads／FB 貼文存圖）
+# MediaSaver（IG／Threads／FB 貼文存圖；github 版另含 YouTube 社群貼文）
 
-分享或貼上 YouTube 社群貼文連結（**v1.3.0 起另有實驗性的 Instagram 貼文支援，v1.4.0 起 IG 也支援影片／Reels；v1.5.0 起另有實驗性的 Threads 貼文支援；v1.6.0 起另有實驗性的 Facebook 貼文支援**），一鍵把貼文**所有圖片以原尺寸**存到相簿（Pictures/YTPostImage）；IG 的影片存到「影片/YTPostImage」（Movies/YTPostImage）。不需登入、不需 API key。
+> **改名說明（v2.0.0）**：App 原名 YTPostImage，現改名為 **MediaSaver**，套件名（applicationId／namespace）兩個版本都改為 `com.github.toober77.mediasaver`。
+> 因為套件名改變，手機上舊的 YTPostImage（`com.github.toober77.ytpostimage`）**無法直接覆蓋更新**，新版會另外安裝成一個 App，確認沒問題後再手動移除舊版。
+> GitHub repo 名稱仍是 `toober77/YTPostImage`，GitHub Release 的 APK 檔名仍是 `YTPostImage-vX.Y.Z.apk`（App 內更新依此檔名尋找）。
+> 存檔資料夾由「圖片/YTPostImage」「影片/YTPostImage」改為「圖片/MediaSaver」「影片/MediaSaver」；舊資料夾裡已存的檔案不會搬動。
+>
+> **發行版本差異**：
+> - `github`（GitHub Releases）：支援 YouTube 社群貼文、Instagram、Threads、Facebook；包含 App 內檢查更新（右上角齒輪按鈕與小紅點）。
+> - `play`（Google Play）：只支援 Instagram、Threads、Facebook；**不含任何 YouTube 功能、YouTube 連結辨識或 YouTube 字樣**，也不含檢查更新與 `REQUEST_INSTALL_PACKAGES` 權限。
+
+分享或貼上 YouTube 社群貼文連結（**v1.3.0 起另有實驗性的 Instagram 貼文支援，v1.4.0 起 IG 也支援影片／Reels；v1.5.0 起另有實驗性的 Threads 貼文支援；v1.6.0 起另有實驗性的 Facebook 貼文支援**），一鍵把貼文**所有圖片以原尺寸**存到相簿（Pictures/MediaSaver）；IG 的影片存到「影片/MediaSaver」（Movies/MediaSaver）。不需登入、不需 API key。
 
 ## 需求
 - Android 9（API 28）以上
 - 需要網路連線
 
 ## 安裝
-到 [Releases](https://github.com/toober77/YTPostImage/releases/latest) 下載 `YTPostImage-v1.9.0.apk` 安裝（需允許「安裝不明來源應用程式」）。
+到 [Releases](https://github.com/toober77/YTPostImage/releases/latest) 下載 `YTPostImage-v2.0.0.apk` 安裝（需允許「安裝不明來源應用程式」）。
 
 ## 使用方式
 
@@ -15,13 +24,13 @@
 
 **方式一：從 YouTube 分享（最快）**
 1. 在 YouTube app 開啟社群貼文，按「分享」。
-2. 在分享清單選 **YTPostImage**。
+2. 在分享清單選 **MediaSaver**。
 3. App 會自動讀取貼文並列出所有圖片縮圖（預設全選）。
-4. 按「儲存 N 張」，圖片會存到「圖片/YTPostImage」。**全部存成功後 App 會自動關閉**（有任何失敗則不關，並顯示錯誤）。
+4. 按「儲存 N 張」，圖片會存到「圖片/MediaSaver」。**全部存成功後 App 會自動關閉**（有任何失敗則不關，並顯示錯誤）。
 
 **方式二：貼上連結**
 1. 複製貼文連結（貼文右上 ⋮ →「複製貼文連結」）。
-2. 開啟 YTPostImage，按右上角的「**貼上並抓圖**」：自動讀剪貼簿、填入輸入框並立刻開始抓圖，提示文字顯示在輸入框下方。
+2. 開啟 MediaSaver，按右側的「**抓**」：自動讀剪貼簿、填入輸入框並立刻開始抓圖，提示文字顯示在輸入框下方。
 3. 也可以直接在輸入框手動輸入／貼上連結，按鍵盤的「前往／Enter」即開始抓圖。
 4. 縮圖以**兩欄瀑布流**顯示，**保持每張圖原本的比例**（不裁成正方形），縮圖來源為 `=s1080`，比較大也比較清楚。點圖片可取消／重新選取（右上角打勾），按「全選／全不選」切換，再按「儲存」。
 
@@ -38,13 +47,13 @@
 v1.3.0 起可貼上或從 Instagram 分享 IG 貼文連結，App 會**自動判斷是 YouTube 還是 IG**，後續縮圖、編輯、儲存、重試、自動關閉都和 YouTube 完全相同。
 
 - 支援的連結：`instagram.com/p/<代碼>`、`/reel/<代碼>`、`/tv/<代碼>`、`/<使用者>/p/<代碼>/`，含或不含 `www.`、`m.`，後面的 `?igsh=…` 等參數會自動忽略。
-- 檔名：`ig_<代碼>_<序號>.<副檔名>`（YouTube 仍是 `<貼文ID>_<序號>.<副檔名>`），圖片存到「圖片/YTPostImage」，影片存到「影片/YTPostImage」，檔名規則相同（影片副檔名 `.mp4`）。
+- 檔名：`ig_<代碼>_<序號>.<副檔名>`（YouTube 仍是 `<貼文ID>_<序號>.<副檔名>`），圖片存到「圖片/MediaSaver」，影片存到「影片/MediaSaver」，檔名規則相同（影片副檔名 `.mp4`）。
 - 輪播貼文（多張）會抓到全部照片，通常是 1440 寬（最大約 2160×2700）的原尺寸；**輪播中的影片也會一起抓**（v1.4.0 起），順序與編號和照片一起排。
 - **Reels／純影片貼文（v1.4.0 起支援，實驗性）**：從 embed 頁的 `contextJSON` 取出 `video_url` 下載 mp4。拿到的是 IG 提供的 progressive 版本（影像 H.264＋聲音 AAC 合在同一個檔案），直式 Reels 多半是 720×1280，不是 1080p。只有在頁面中找不到 `video_url` 時才會顯示找不到影片的說明。
 - 影片縮圖使用封面圖並在中央顯示播放圖示，**影片沒有編輯按鈕**（裁切／旋轉只適用圖片）。
 - 影片以**串流方式直接寫入相簿**（不把整檔放進記憶體），下載中會顯示已下載的 MB 數；失敗時不會留下半成品。
 - 私人、已刪除或被 IG 擋下的貼文會顯示「IG 擋下來了，或這篇是私人／已刪除貼文（IG 功能為實驗性）」。
-- 運作方式：讀取公開的 `https://www.instagram.com/p/<代碼>/embed/captioned/` 頁面（User-Agent 為 `YTPostImage/1.6`，不偽裝成瀏覽器或搜尋引擎），輪播從頁面內的 `contextJSON` 取出每張圖的原尺寸網址與影片的 `video_url`，單張照片讀 `<img class="EmbeddedMediaImage">`。
+- 運作方式：讀取公開的 `https://www.instagram.com/p/<代碼>/embed/captioned/` 頁面（User-Agent 為 `MediaSaver/1.10`，不偽裝成瀏覽器或搜尋引擎），輪播從頁面內的 `contextJSON` 取出每張圖的原尺寸網址與影片的 `video_url`，單張照片讀 `<img class="EmbeddedMediaImage">`。
 - ⚠️ IG 的圖片網址是**帶簽章、幾天內過期**的，所以抓完請立刻儲存（過期後重新按「貼上並抓圖」即可）。
 - ⚠️ 這是**實驗性**功能：IG 可能隨時改版、限流或封鎖，導致無法使用，之後可能需要更新 App。
 
@@ -53,9 +62,9 @@ v1.3.0 起可貼上或從 Instagram 分享 IG 貼文連結，App 會**自動判�
 v1.5.0 起可貼上或從 Threads app 分享 Threads 貼文連結，App 會自動判斷是 YouTube、IG 還是 Threads；縮圖、選取、儲存、重試、自動關閉都相同。
 
 - 支援的連結：`threads.com/@使用者/post/<代碼>`、`threads.net/@使用者/post/<代碼>`（後面可接標題 slug、`?xmt=…` 等參數，會自動忽略）、`threads.com/t/<代碼>`，以及 Threads app「分享 → 複製連結」產生的短連結 `threads.com/share/<token>`（會先跟隨轉址找到正式貼文；失敗時提示改用貼文本身的連結）。
-- 運作方式：讀取公開的官方 embed 頁 `https://www.threads.com/@x/post/<代碼>/embed`（User-Agent 為 `YTPostImage/1.6`，不需登入、不偽裝成瀏覽器或爬蟲）。
+- 運作方式：讀取公開的官方 embed 頁 `https://www.threads.com/@x/post/<代碼>/embed`（User-Agent 為 `MediaSaver/1.10`，不需登入、不偽裝成瀏覽器或爬蟲）。
 - **只抓這則貼文本身的媒體**：如果連結是「回覆」或串文的續篇，embed 頁會把上方的原貼文／前一篇一起顯示；App 只取目標貼文那一塊，不會抓上方貼文的圖。引用的貼文（quote）也不會抓。
-- 圖片存到「圖片/YTPostImage」，影片存到「影片/YTPostImage」，檔名 `th_<代碼>_<序號>.<副檔名>`，順序與編號依貼文中的排列（圖影混合輪播也照順序）。
+- 圖片存到「圖片/MediaSaver」，影片存到「影片/MediaSaver」，檔名 `th_<代碼>_<序號>.<副檔名>`，順序與編號依貼文中的排列（圖影混合輪播也照順序）。
 - 目標貼文沒有圖片或影片（例如純文字回覆）時顯示「這則 Threads 貼文沒有圖片或影片」。
 - ⚠️ embed 頁提供的影片畫質不一定是最高畫質（實測有 360p、720p 等）；縮圖左下角的解析度徽章會顯示實際會存下來的影片畫質。
 - ⚠️ 圖片／影片網址帶簽章、會過期（影片約 1～4 天），抓完請立刻儲存。
@@ -72,13 +81,13 @@ v1.5.0 起可貼上或從 Threads app 分享 Threads 貼文連結，App 會自�
   - `permalink.php?story_fbid=…`、`story.php?story_fbid=…`
   - FB app 的分享短連結 `facebook.com/share/p|v|r/<token>` 與 `fb.watch/<token>`：先跟隨轉址（最多 5 次）；轉到登入頁或超過上限（fb.watch 未登入是登入轉址迴圈）時顯示「這個 FB 連結需要登入或不是公開貼文，無法抓取。」
   - `m.facebook.com`、`web.facebook.com`、`mbasic.facebook.com` 會改成 `www.facebook.com` 再試（m. 版未登入會被導到登入頁）。
-- 運作方式：讀取官方 embed `https://www.facebook.com/plugins/post.php?href=<網址>`（User-Agent 為 `YTPostImage/1.6`，不需登入、不帶 cookie、不用 GraphQL、不偽裝成瀏覽器或爬蟲）。
+- 運作方式：讀取官方 embed `https://www.facebook.com/plugins/post.php?href=<網址>`（User-Agent 為 `MediaSaver/1.10`，不需登入、不帶 cookie、不用 GraphQL、不偽裝成瀏覽器或爬蟲）。
   - 多圖：embed 內 ld+json 的 ImageObject，依順序；這是約 960 短邊的版本。
   - 單張／第 1 張原尺寸：再讀貼文頁的 `og:image`，只拿掉 `ctp` 參數（通常是長邊 2048）。多圖時，只有 og:image 與 embed 第 1 張是同一個圖片檔（檔名相同）才用它取代第 1 張；其他張維持 embed 的 960。
   - 影片：embed 內的 `hd_src`（progressive mp4，含聲音；沒有時用 `sd_src`）。FB embed 的 hd 最多 720p。
   - 數字貼文 ID 取自 embed 內的 `S:_I<專頁>:<貼文>`（pfbid、相片連結也因此能得到數字 ID）。
 - 貼文超過 5 張時，embed 最多只列 5 張；embed 畫面上的「+N」／「還有 N 張」會被讀出來，狀態列加上「（FB 只提供前 5 張，其餘 N 張無法取得）」。
-- 檔名 `fb_<id>_<序號>.<副檔名>`：圖片貼文用數字貼文 ID，影片／Reel 用影片 ID。圖片存到「圖片/YTPostImage」，影片存到「影片/YTPostImage」。
+- 檔名 `fb_<id>_<序號>.<副檔名>`：圖片貼文用數字貼文 ID，影片／Reel 用影片 ID。圖片存到「圖片/MediaSaver」，影片存到「影片/MediaSaver」。
 - 部分影片因版權無法嵌入，顯示「這段 FB 影片因版權限制無法嵌入，無法下載」。
 - ⚠️ 相片連結（`photo/?fbid=`）會存它所屬貼文的圖片：如果那是多圖貼文，會列出該貼文可取得的所有圖片，不只那一張。
 - ⚠️ 圖片／影片網址帶簽章、會過期（約 4～5 天），抓完請立刻儲存。
@@ -110,7 +119,7 @@ IG 與 Threads 的影片縮圖左下角會顯示小徽章，例如「720p」，�
 - 開啟編輯器時會先把影片下載到 App 快取（顯示下載進度，可按返回或「取消」離開）。同一支影片再次進入編輯器、以及之後按「儲存」時都會重用這個快取，不會重複下載；載入新貼文時會清掉舊的影片快取。
 - 編輯器會掃描影片的關鍵幀（不解碼畫面），時間軸上畫出關鍵幀刻度。起點與終點把手只會停在關鍵幀上（終點也可以停在影片結尾），而且起點一定在終點之前。拖曳把手時預覽會立刻跳到該處的畫面。
 - 「▶ 播放」只播放選取的區間，到終點就停。「重設」回到完整影片；「取消」放棄這次的調整；「完成」只記住裁切範圍，不會寫入相簿。離開後再進來會還原上次的把手位置，儲存前都可以再調整。
-- 按「儲存」時才真正裁切：用 MediaExtractor＋MediaMuxer 直接複製影音資料（不重新編碼，畫質不變），保留音訊與旋轉資訊。因為是無損裁切，起點會落在所選的關鍵幀。沒裁切的影片照舊直接串流存檔（若編輯器已下載過則直接用快取）。裁切後的影片一樣存到「影片/YTPostImage」，檔名不變。
+- 按「儲存」時才真正裁切：用 MediaExtractor＋MediaMuxer 直接複製影音資料（不重新編碼，畫質不變），保留音訊與旋轉資訊。因為是無損裁切，起點會落在所選的關鍵幀。沒裁切的影片照舊直接串流存檔（若編輯器已下載過則直接用快取）。裁切後的影片一樣存到「影片/MediaSaver」，檔名不變。
 - 無損裁切的實際起點一定是關鍵幀；若影片的關鍵幀間隔很長，可選的裁切位置就比較少。
 
 ## 檢查更新（v1.9.0，只有 github 版本）
@@ -119,14 +128,14 @@ IG 與 Threads 的影片縮圖左下角會顯示小徽章，例如「720p」，�
 - 從桌面圖示正常開啟主畫面時，在背景靜默查詢 GitHub 最新版本（`https://api.github.com/repos/toober77/YTPostImage/releases/latest`），每 24 小時最多一次；查詢失敗會安靜略過，不顯示錯誤。
 - 發現較新版本時，只在主畫面右上角的「檢查更新」圖示顯示小紅點。點這個圖示會開啟深色的更新視窗，顯示目前版本與最新版本，並提供手動「檢查更新」；有新版時另有「下載並安裝」。
 - 只有你主動按「下載並安裝」才會下載新版 APK（顯示進度，可取消，取消或失敗會刪掉半成品）。下載完成後透過 FileProvider 喚起系統安裝畫面，由你確認安裝。
-- 若尚未允許 YTPostImage「安裝未知應用程式」，會先引導到系統設定開啟；開啟後回到 App 會自動繼續安裝。
+- 若尚未允許 MediaSaver「安裝未知應用程式」，會先引導到系統設定開啟；開啟後回到 App 會自動繼續安裝。
 - 啟動時會清掉快取中殘留的舊更新 APK。
 
 ## 運作方式
 1. 把連結正規化成 `https://www.youtube.com/post/<id>`，用桌面瀏覽器的 User-Agent 與 `Accept-Language` 抓貼文頁（附 `SOCS`/`CONSENT` cookie 避開歐盟同意頁）。
 2. 從頁面內貼文的 `backstageAttachment`（`backstageImageRenderer`／`postMultiImageRenderer`）取出圖片網址（`yt3.ggpht.com/<圖片ID>`），依圖片 ID 去重；排除頻道／留言者頭像。若找不到，依序退回 JSON-LD、全頁比對、`og:image`。
 3. 把網址尾端的尺寸／裁切參數（例如 `=s1536-c-fcrop64=…`）換成 `=d` 取得未裁切的原圖；失敗再試 `=s0`。
-4. 以 MediaStore 存到「圖片/YTPostImage」，檔名 `<貼文ID>_<序號>.<副檔名>`，副檔名依伺服器回傳的 Content-Type（jpg / png / webp / gif）。
+4. 以 MediaStore 存到「圖片/MediaSaver」，檔名 `<貼文ID>_<序號>.<副檔名>`，副檔名依伺服器回傳的 Content-Type（jpg / png / webp / gif）。
 
 Android 10 以上不需要任何儲存權限；Android 9 會在第一次儲存時要求「儲存空間」權限。
 
@@ -156,9 +165,9 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 ```
 
 ## 發行版本（flavors）
-專案用 Gradle `productFlavors`（dimension `distribution`）分成兩個發行版本，套件名都是 `com.github.toober77.ytpostimage`（不加 `applicationIdSuffix`）：
-- **`github`**（`app/src/github/`）：GitHub Releases 用。包含 App 內的 GitHub 檢查更新（靜默檢查、右上角按鈕與小紅點、下載並安裝）、更新用的 FileProvider，以及 `REQUEST_INSTALL_PACKAGES` 權限（宣告在 `app/src/github/AndroidManifest.xml`）。GitHub 更新相關測試在 `app/src/testGithub/`。
-- **`play`**（`app/src/play/`）：日後上 Google Play 用。以空實作取代更新功能，完全不含自我更新程式、更新 UI、更新用 FileProvider 與 `REQUEST_INSTALL_PACKAGES` 權限。play 版本的檢查測試在 `app/src/testPlay/`。
+專案用 Gradle `productFlavors`（dimension `distribution`）分成兩個發行版本，套件名都是 `com.github.toober77.mediasaver`（不加 `applicationIdSuffix`）：
+- **`github`**（`app/src/github/`）：GitHub Releases 用。包含 YouTube 社群貼文支援（YouTubeSupport.kt、PostParser.kt，YouTube 連結辨識與貼文頁解析）與 App 內的 GitHub 檢查更新（靜默檢查、右上角按鈕與小紅點、下載並安裝）、更新用的 FileProvider，以及 `REQUEST_INSTALL_PACKAGES` 權限（宣告在 `app/src/github/AndroidManifest.xml`）。GitHub 更新相關測試在 `app/src/testGithub/`。
+- **`play`**（`app/src/play/`）：日後上 Google Play 用。以空實作（YouTubeSupport.kt stub）取代 YouTube 支援、以空實作取代更新功能，完全不含 YouTube 程式與字樣，也不含自我更新程式、更新 UI、更新用 FileProvider 與 `REQUEST_INSTALL_PACKAGES` 權限。play 版本的檢查測試在 `app/src/testPlay/`。
 - 共用程式在 `app/src/main/`，共用測試在 `app/src/test/`。`INTERNET` 權限兩個版本都需要（抓貼文與媒體），保留在 `app/src/main/AndroidManifest.xml`。
 
 ```sh
@@ -170,12 +179,12 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
 ```
 單元測試（`app/src/test`）：
-- `PostParserTest`：網址正規化、用兩份真實貼文 HTML 快照（單張、多張）測圖片擷取、尺寸後綴改寫。
+- `PostParserTest`（只在 app/src/testGithub/，github 版）：網址正規化、用兩份真實貼文 HTML 快照（單張、多張）測圖片擷取、尺寸後綴改寫。
 - `InstagramParserTest`：IG 連結格式、平台判斷、用真實 embed 頁快照（橫向輪播、直向輪播、單張照片、Reels、單支影片、混合輪播）測解析，另有合成資料測「影片沒有 video_url 時略過」與各種跳脫格式。
 - `FacebookParserTest`／`FacebookRedirectTest`：FB 連結格式（含 slug 去除、m./web. 正規化、分享短連結、fb.watch）、用真實 embed／貼文頁快照測單張、多圖（5 張、7 張只列 5 張）、影片、Reel、版權無法嵌入、貼文無法取得、相片→所屬貼文、pfbid→數字 ID；本機伺服器測轉址跟隨、登入牆與轉址上限。
 - `EditMathTest`：裁切框／旋轉／比例解析等純數學。
 - `SaveErrorsTest`：儲存失敗原因分類。
-- `UiRobolectricTest`：用 Robolectric（NATIVE 繪圖，無頭環境）檢查主畫面（縮圖保持比例、鉛筆按鈕、點選切換）、編輯後縮圖、編輯器、旋轉＋裁切的實際像素結果、儲存後自動關閉／部分失敗後重試、IG 影片串流存到 Movies/YTPostImage（IS_PENDING、失敗刪除 pending）、混合輪播的影片縮圖（播放圖示、無編輯鈕）；截圖輸出到 `app/build/screens/`。
+- `UiRobolectricTest`：用 Robolectric（NATIVE 繪圖，無頭環境）檢查主畫面（縮圖保持比例、鉛筆按鈕、點選切換）、編輯後縮圖、編輯器、旋轉＋裁切的實際像素結果、儲存後自動關閉／部分失敗後重試、IG 影片串流存到 Movies/MediaSaver（IS_PENDING、失敗刪除 pending）、混合輪播的影片縮圖（播放圖示、無編輯鈕）；截圖輸出到 `app/build/screens/`。
 連真實 YouTube 的實測（預設略過）：
 ```sh
 YTPOST_LIVE="UgkxruCFoMbuqHeiXLzDnT2c3GPDomU4aju5,Ugkx…" ./gradlew testDebugUnitTest --tests '*LiveCheckTest*' -i
