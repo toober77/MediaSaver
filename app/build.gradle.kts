@@ -14,8 +14,8 @@ android {
         applicationId = "com.github.toober77.mediasaver"
         minSdk = 28
         targetSdk = 35
-        versionCode = 17
-        versionName = "2.0.0"
+        versionCode = 18
+        versionName = "2.1.0"
     }
     signingConfigs {
         create("release") {
@@ -62,4 +62,20 @@ dependencies {
     implementation("androidx.media3:media3-effect:1.5.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    // 共用更新 lib AppUpdater：github 版查 GitHub Releases 下載 APK；play 版用 Play In-App Updates（不含 APK 下載）
+    "githubImplementation"(project(":updater-github"))
+    "playImplementation"(project(":updater-play"))
 }
+
+// 便利指令
+tasks.register("releaseGithub") {
+    group = "build"
+    description = "建置 GitHub 版 APK"
+    dependsOn("assembleGithubRelease")
+}
+tasks.register("releasePlay") {
+    group = "build"
+    description = "建置 Play 版 AAB"
+    dependsOn("bundlePlayRelease")
+}
+

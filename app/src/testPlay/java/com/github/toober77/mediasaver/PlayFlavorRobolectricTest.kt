@@ -53,7 +53,7 @@ class PlayFlavorRobolectricTest {
 
     @Test fun noSelfUpdateClassesOrState() {
         val loader = MainActivity::class.java.classLoader!!
-        for (name in listOf("UpdateChecker", "UpdateUi")) {
+        for (name in listOf("UpdateChecker", "UpdateUi", "UpdateSupport")) {
             val present = try { Class.forName("com.github.toober77.mediasaver.$name", false, loader); true } catch (_: ClassNotFoundException) { false }
             assertFalse("$name must not be in play flavor", present)
         }
@@ -74,6 +74,10 @@ class PlayFlavorRobolectricTest {
         assertTrue("INTERNET kept", perms.contains("android.permission.INTERNET"))
         val providers = info.providers?.map { it.name } ?: emptyList()
         assertFalse("no FileProvider", providers.contains("androidx.core.content.FileProvider"))
+        assertFalse("no AppUpdater FileProvider", providers.any { it.contains("FileProvider") })
+        val authorities = info.providers?.map { it.authority } ?: emptyList()
+        assertFalse("no apk-install provider", authorities.any { it.endsWith("fileprovider") || it.endsWith("update_provider") })
+        assertFalse("show_update_button is false", app.resources.getBoolean(R.bool.show_update_button))
         assertEquals("com.github.toober77.mediasaver", app.packageName)
     }
 

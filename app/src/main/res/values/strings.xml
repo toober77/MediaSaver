@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MediaSaver</string>
+    <!-- 右上角齒輪（檢查更新）按鈕的無障礙描述；只有 github 版顯示 -->
+    <string name="update_button">檢查更新</string>
     <string name="input_hint">貼上 IG、Threads 或 FB 貼文連結</string>
     <string name="paste_and_fetch">抓</string>
     <string name="hint_idle">複製連結後按右側按鈕，或從 Instagram／Threads／Facebook 分享過來。</string>
@@ -108,4 +110,6 @@
     <string name="trim_reset">重設</string>
     <string name="badge_trimmed">已裁切 %1$s</string>
     <string name="edit_video">裁切影片</string>
+    <string name="view_release_notes">查看更新說明</string>
+    <string name="release_notes">• 新增更新說明\n• 檢查更新改用共用元件，下載進度和安裝引導更穩定\n• GitHub 專案改名為 toober77/MediaSaver</string>
 </resources>

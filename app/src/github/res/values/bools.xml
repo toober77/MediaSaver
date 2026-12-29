@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- github 版：主畫面右上角顯示齒輪（檢查更新）按鈕與小紅點 -->
+    <bool name="show_update_button">true</bool>
+</resources>

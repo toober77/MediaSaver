@@ -2,7 +2,7 @@
 
 > **改名說明（v2.0.0）**：App 原名 YTPostImage，現改名為 **MediaSaver**，套件名（applicationId／namespace）兩個版本都改為 `com.github.toober77.mediasaver`。
 > 因為套件名改變，手機上舊的 YTPostImage（`com.github.toober77.ytpostimage`）**無法直接覆蓋更新**，新版會另外安裝成一個 App，確認沒問題後再手動移除舊版。
-> GitHub repo 名稱仍是 `toober77/YTPostImage`，GitHub Release 的 APK 檔名仍是 `YTPostImage-vX.Y.Z.apk`（App 內更新依此檔名尋找）。
+> GitHub repo 已改名為 `toober77/MediaSaver`（舊網址 `toober77/YTPostImage` 會自動轉址）；之後的 Release APK 檔名為 `MediaSaver-vX.Y.Z.apk`。
 > 存檔資料夾由「圖片/YTPostImage」「影片/YTPostImage」改為「圖片/MediaSaver」「影片/MediaSaver」；舊資料夾裡已存的檔案不會搬動。
 >
 > **發行版本差異**：
@@ -16,7 +16,8 @@
 - 需要網路連線
 
 ## 安裝
-到 [Releases](https://github.com/toober77/YTPostImage/releases/latest) 下載 `YTPostImage-v2.0.0.apk` 安裝（需允許「安裝不明來源應用程式」）。
+到 [Releases](https://github.com/toober77/MediaSaver/releases/latest) 下載 `MediaSaver-vX.Y.Z.apk` 安裝（需允許「安裝不明來源應用程式」），例如：
+<https://github.com/toober77/MediaSaver/releases/download/vX.Y.Z/MediaSaver-vX.Y.Z.apk>
 
 ## 使用方式
 
@@ -122,14 +123,18 @@ IG 與 Threads 的影片縮圖左下角會顯示小徽章，例如「720p」，�
 - 按「儲存」時才真正裁切：用 MediaExtractor＋MediaMuxer 直接複製影音資料（不重新編碼，畫質不變），保留音訊與旋轉資訊。因為是無損裁切，起點會落在所選的關鍵幀。沒裁切的影片照舊直接串流存檔（若編輯器已下載過則直接用快取）。裁切後的影片一樣存到「影片/MediaSaver」，檔名不變。
 - 無損裁切的實際起點一定是關鍵幀；若影片的關鍵幀間隔很長，可選的裁切位置就比較少。
 
-## 檢查更新（v1.9.0，只有 github 版本）
+## 檢查更新（v1.9.0 加入，只有 github 版本；之後改用共用 library AppUpdater）
 - 以下功能只包含在 GitHub Releases 發布的 `github` 版本；`play` 版本完全不含檢查更新、更新按鈕／紅點與 `REQUEST_INSTALL_PACKAGES` 權限（見「發行版本（flavors）」）。
 - **不打擾**：不會自動跳出更新視窗；從其他 App 的分享選單進入時**完全不檢查**更新，不會影響抓圖與儲存。
-- 從桌面圖示正常開啟主畫面時，在背景靜默查詢 GitHub 最新版本（`https://api.github.com/repos/toober77/YTPostImage/releases/latest`），每 24 小時最多一次；查詢失敗會安靜略過，不顯示錯誤。
-- 發現較新版本時，只在主畫面右上角的「檢查更新」圖示顯示小紅點。點這個圖示會開啟深色的更新視窗，顯示目前版本與最新版本，並提供手動「檢查更新」；有新版時另有「下載並安裝」。
+- 從桌面圖示正常開啟主畫面時，在背景靜默查詢 GitHub 最新版本（`https://api.github.com/repos/toober77/MediaSaver/releases/latest`），每 24 小時最多一次；查詢失敗會安靜略過，不顯示錯誤。
+- 發現較新版本時，只在主畫面右上角的「檢查更新」圖示顯示小紅點。點這個齒輪圖示會開啟 AppUpdater 的更新視窗，顯示目前版本與最新版本，並提供手動「檢查更新」；有新版時另有「下載並安裝」。
 - 只有你主動按「下載並安裝」才會下載新版 APK（顯示進度，可取消，取消或失敗會刪掉半成品）。下載完成後透過 FileProvider 喚起系統安裝畫面，由你確認安裝。
 - 若尚未允許 MediaSaver「安裝未知應用程式」，會先引導到系統設定開啟；開啟後回到 App 會自動繼續安裝。
-- 啟動時會清掉快取中殘留的舊更新 APK。
+- 下載新版 APK 前會先清掉快取中殘留的舊更新 APK。
+
+## 更新說明（v2.1.0，兩個版本都有）
+- 更新後第一次從桌面圖示開啟主畫面時，會顯示一次這版的更新說明；從分享選單進入時不會顯示。
+- 主畫面尚未載入圖片時，底部中央有「查看更新說明」，隨時可以點開查看。
 
 ## 運作方式
 1. 把連結正規化成 `https://www.youtube.com/post/<id>`，用桌面瀏覽器的 User-Agent 與 `Accept-Language` 抓貼文頁（附 `SOCS`/`CONSENT` cookie 避開歐盟同意頁）。
@@ -159,6 +164,14 @@ Android 10 以上不需要任何儲存權限；Android 9 會在第一次儲存�
 
 ## 自行編譯
 需要 JDK 17 與 Android SDK（platform 35）。
+
+檢查更新使用共用 library [AppUpdater](https://github.com/toober77/AppUpdater)（git submodule，放在 `AppUpdater/`，固定在 tag v1.0.2），clone 時要一起下載：
+```sh
+git clone --recursive https://github.com/toober77/MediaSaver.git
+# 已經 clone 過的：
+git submodule update --init
+```
+
 ```sh
 echo "sdk.dir=/path/to/android-sdk" > local.properties
 ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
@@ -166,8 +179,8 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 ## 發行版本（flavors）
 專案用 Gradle `productFlavors`（dimension `distribution`）分成兩個發行版本，套件名都是 `com.github.toober77.mediasaver`（不加 `applicationIdSuffix`）：
-- **`github`**（`app/src/github/`）：GitHub Releases 用。包含 YouTube 社群貼文支援（YouTubeSupport.kt、PostParser.kt，YouTube 連結辨識與貼文頁解析）與 App 內的 GitHub 檢查更新（靜默檢查、右上角按鈕與小紅點、下載並安裝）、更新用的 FileProvider，以及 `REQUEST_INSTALL_PACKAGES` 權限（宣告在 `app/src/github/AndroidManifest.xml`）。GitHub 更新相關測試在 `app/src/testGithub/`。
-- **`play`**（`app/src/play/`）：日後上 Google Play 用。以空實作（YouTubeSupport.kt stub）取代 YouTube 支援、以空實作取代更新功能，完全不含 YouTube 程式與字樣，也不含自我更新程式、更新 UI、更新用 FileProvider 與 `REQUEST_INSTALL_PACKAGES` 權限。play 版本的檢查測試在 `app/src/testPlay/`。
+- **`github`**（`app/src/github/`）：GitHub Releases 用。包含 YouTube 社群貼文支援（YouTubeSupport.kt、PostParser.kt，YouTube 連結辨識與貼文頁解析）與 App 內的 GitHub 檢查更新（由 AppUpdater 的 `updater-github` 模組提供：靜默檢查、右上角齒輪按鈕與小紅點、下載並安裝；更新用的 FileProvider 與 `REQUEST_INSTALL_PACKAGES` 權限由 lib 合併帶入）。查詢的 repo 以 `app/src/github/AndroidManifest.xml` 的 meta-data `com.github.toober77.appupdater.GITHUB_REPO` = `toober77/MediaSaver` 設定。GitHub 更新相關測試在 `app/src/testGithub/`。
+- **`play`**（`app/src/play/`）：日後上 Google Play 用。以空實作（YouTubeSupport.kt stub）取代 YouTube 支援，完全不含 YouTube 程式與字樣；更新改接 AppUpdater 的 `updater-play` 模組（Google Play 應用程式內更新），但主畫面不顯示更新按鈕（`app/src/play/res/values/bools.xml` 的 `show_update_button=false`），也不含 APK 下載、更新用 FileProvider 與 `REQUEST_INSTALL_PACKAGES` 權限。play 版本的檢查測試在 `app/src/testPlay/`。
 - 共用程式在 `app/src/main/`，共用測試在 `app/src/test/`。`INTERNET` 權限兩個版本都需要（抓貼文與媒體），保留在 `app/src/main/AndroidManifest.xml`。
 
 ```sh
