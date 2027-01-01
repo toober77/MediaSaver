@@ -1,47 +1,26 @@
-import java.util.Properties
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.github.toober77.appupdater.android-app")
 }
-val signProps = Properties().apply {
-    val f = file(System.getenv("YTPOSTIMAGE_SIGNING_PROPS") ?: "/workspace/keys/ytpostimage-signing.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+// flavor（github／play）、release 簽章、releaseGithub／releasePlay、play manifest 權限檢查都由 AppUpdater build-logic 外掛提供。
+// 簽章：由 shell 匯出 MEDIASAVER_STORE_FILE／MEDIASAVER_STORE_PASSWORD／MEDIASAVER_KEY_ALIAS／MEDIASAVER_KEY_PASSWORD（不寫進 repo）。
+appUpdaterApp {
+    signingEnvPrefix.set("MEDIASAVER")
 }
 android {
     namespace = "com.github.toober77.mediasaver"
-    compileSdk = 35
     defaultConfig {
         applicationId = "com.github.toober77.mediasaver"
         minSdk = 28
-        targetSdk = 35
-        versionCode = 18
-        versionName = "2.1.0"
-    }
-    signingConfigs {
-        create("release") {
-            val sf = signProps.getProperty("storeFile") ?: System.getenv("YTPOSTIMAGE_STORE_FILE")
-            if (sf != null) {
-                storeFile = file(sf)
-                storePassword = signProps.getProperty("storePassword") ?: System.getenv("YTPOSTIMAGE_STORE_PASSWORD")
-                keyAlias = signProps.getProperty("keyAlias") ?: System.getenv("YTPOSTIMAGE_KEY_ALIAS")
-                keyPassword = signProps.getProperty("keyPassword") ?: System.getenv("YTPOSTIMAGE_KEY_PASSWORD")
-            }
-        }
-    }
-    // 發行管道分流：github＝GitHub Releases（含 App 內檢查更新）；play＝Google Play（不含自我更新）
-    // 兩者套件名相同，不加 applicationIdSuffix
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("github") { dimension = "distribution" }
-        create("play") { dimension = "distribution" }
+        versionCode = 19
+        versionName = "2.2.0"
     }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            val rc = signingConfigs.getByName("release")
-            if (rc.storeFile != null) signingConfig = rc
         }
     }
     compileOptions {
@@ -66,16 +45,3 @@ dependencies {
     "githubImplementation"(project(":updater-github"))
     "playImplementation"(project(":updater-play"))
 }
-
-// 便利指令
-tasks.register("releaseGithub") {
-    group = "build"
-    description = "建置 GitHub 版 APK"
-    dependsOn("assembleGithubRelease")
-}
-tasks.register("releasePlay") {
-    group = "build"
-    description = "建置 Play 版 AAB"
-    dependsOn("bundlePlayRelease")
-}
-

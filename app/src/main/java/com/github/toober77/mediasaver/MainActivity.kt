@@ -17,6 +17,7 @@ import android.os.Looper
 import android.text.InputType
 import android.util.LruCache
 import android.view.Gravity
+import android.widget.Toolbar
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -49,7 +50,6 @@ class MainActivity : Activity() {
     private lateinit var selectBtn: Button
     private lateinit var saveBtn: Button
     private lateinit var bottomBar: View
-    private lateinit var releaseNotesBtn: TextView
 
     /** 存檔檔名前綴：YouTube＝貼文 ID，IG＝ig_<shortcode>。 */
     private var filePrefix: String? = null
@@ -61,9 +61,10 @@ class MainActivity : Activity() {
     private var busy = false
     private var pendingSave = false
     private var fromShare = false
-    // ---- 檢查更新：共用 lib AppUpdater。github 版右上角齒輪＋小紅點；play 版不顯示（bool show_update_button=false）----
-    private var updateDot: View? = null
-    private val showUpdateButton get() = resources.getBoolean(R.bool.show_update_button)
+    // ---- 更新：共用 lib AppUpdater v1.1.1。唯一的更新入口是設定頁最下方的「應用程式更新」列（SettingsActivity）----
+    private lateinit var toolbar: Toolbar
+    /** 這次啟動是否來自分享選單（分享進入時不做任何更新檢查）。 */
+    private var launchedFromShare = false
 
     // v1.7.0：背景儲存
     private var activeJobId = -1L
@@ -96,11 +97,13 @@ class MainActivity : Activity() {
         SystemBarInsets.enableEdgeToEdge(this)
         buildUi()
         handleIntent(intent)
-        // 從分享進入時不檢查更新；只有一般開啟主畫面才安靜檢查（lib 每天最多連網一次）
-        setupUpdates(shared = intent?.action == Intent.ACTION_SEND || fromShare)
+        setupTitleBar()
+        setupUpdateCheck()
         SaveState.addListener(saveListener)
         if (intent?.getBooleanExtra(SaveNotifications.EXTRA_SHOW_RESULT, false) == true) showPersistedResult()
         // 更新後第一次從桌面圖示開啟才顯示；分享進入不顯示，留到之後正常開啟時再顯示
+        // 登記本版更新內容，讓更新視窗顯示「本版更新內容」（不顯示、不連網；分享進入也登記）
+        ReleaseNotes.setCurrentNotes(R.string.release_notes)
         if (!fromShare && intent?.action != Intent.ACTION_SEND && intent?.action != Intent.ACTION_SEND_MULTIPLE) {
             ReleaseNotes.showIfLaunchedFromLauncher(this, savedInstanceState, R.string.release_notes)
         }
@@ -127,8 +130,6 @@ class MainActivity : Activity() {
         if (cells.isNotEmpty()) { cells.forEach { it.bind() }; scheduleRelayout() }
         SaveState.mainVisible = true
         SaveNotifications.cancelResult(this)
-        // 從更新視窗或其他畫面回來：依快取結果恢復小紅點（不連網）
-        refreshUpdateDot()
         // 轉螢幕、退到背景再回來：重新接上進度對話框或補處理結果
         onSaveState(SaveState.state)
     }
@@ -150,6 +151,14 @@ class MainActivity : Activity() {
         }
         // edge-to-edge：系統列＋缺口＋鍵盤（輸入框在上方；鍵盤打開時底部按鈕仍要在鍵盤上方）
         SystemBarInsets.pad(root, includeIme = true)
+        // 標題列：左邊「MediaSaver」，右邊設定齒輪（開設定頁；不是更新入口）
+        toolbar = Toolbar(this).apply {
+            title = getString(R.string.app_name)
+            setTitleTextColor(COL_TEXT)
+            setBackgroundColor(COL_BG)
+            tag = "title_bar"
+        }
+        root.addView(toolbar, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(2) })
         // 上列：左邊（輸入框＋提示），右邊（「抓」按鈕）
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -189,8 +198,6 @@ class MainActivity : Activity() {
             setOnClickListener { pasteAndFetch() }
         }
         top.addView(goBtn, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(6) })
-        // 右上角低調的齒輪「檢查更新」按鈕（只有 github flavor 會加入）
-        if (showUpdateButton) addUpdateButton(top)
         root.addView(top, LinearLayout.LayoutParams(-1, -2))
 
         // 兩欄瀑布流（各欄獨立堆疊，依高度分配）
@@ -208,22 +215,6 @@ class MainActivity : Activity() {
         saveBtn = Button(this).apply { minHeight = 0; minimumHeight = dp(44); setOnClickListener { startSave() } }
         bar.addView(selectBtn, LinearLayout.LayoutParams(0, -2, 1f))
         bar.addView(saveBtn, LinearLayout.LayoutParams(0, -2, 1.4f))
-        // 兩個版本共用：尚未載入圖片時，在主畫面底部顯示低調的「查看更新說明」
-        releaseNotesBtn = TextView(this).apply {
-            text = getString(R.string.view_release_notes)
-            textSize = 12f
-            setTextColor(COL_SUB)
-            gravity = Gravity.CENTER
-            paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            minHeight = dp(40)
-            isClickable = true
-            isFocusable = true
-            tag = "release_notes_button"
-            setOnClickListener { ReleaseNotes.show(this@MainActivity, R.string.release_notes) }
-        }
-        root.addView(releaseNotesBtn, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
-
         root.addView(bar, LinearLayout.LayoutParams(-1, -2))
         bottomBar = bar
         setContentView(root)
@@ -248,7 +239,6 @@ class MainActivity : Activity() {
         saveBtn.isEnabled = !busy && n > 0
         selectBtn.text = getString(if (n == selected.size) R.string.select_none else R.string.select_all)
         bottomBar.visibility = if (images.isEmpty()) View.GONE else View.VISIBLE
-        releaseNotesBtn.visibility = if (images.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun toggle(pos: Int) {
@@ -490,52 +480,47 @@ class MainActivity : Activity() {
     internal fun cellAspectForTest(pos: Int) = cells[pos].aspect
     internal fun cellBitmapForTest(pos: Int): Bitmap? = bitmapFor(pos)
 
-    /** 在主畫面上列右側加入齒輪按鈕，有新版時顯示小紅點。點擊才顯示 AppUpdater 的更新視窗。 */
-    private fun addUpdateButton(top: LinearLayout) {
-        val upd = FrameLayout(this).apply {
-            contentDescription = getString(R.string.update_button)
+    /** 標題列右上角：設定齒輪，點了開設定頁（更新入口在設定頁最下方，主畫面不放更新圖示）。 */
+    private fun setupTitleBar() {
+        launchedFromShare = isShareAction(intent)
+        val gear = ImageView(this).apply {
+            setImageResource(R.drawable.ic_settings)
+            setColorFilter(COL_TEXT)
+            scaleType = ImageView.ScaleType.CENTER
+            contentDescription = getString(R.string.settings)
+            tag = "settings_button"
             isClickable = true
             isFocusable = true
-            tag = "update_button"
-            setOnClickListener { Updater.get(this@MainActivity).showDialog(this@MainActivity) }
+            val out = android.util.TypedValue()
+            if (theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, out, true)) setBackgroundResource(out.resourceId)
+            setOnClickListener { openSettings() }
         }
-        upd.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ic_update)
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER))
-        val dot = View(this).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFF1744.toInt()); setStroke(dp(1), COL_BG) }
-            visibility = View.GONE
-            tag = "update_dot"
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        upd.addView(dot, FrameLayout.LayoutParams(dp(9), dp(9), Gravity.TOP or Gravity.END).apply { topMargin = dp(6); rightMargin = dp(6) })
-        top.addView(upd, LinearLayout.LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(2) })
-        updateDot = dot
+        toolbar.addView(gear, Toolbar.LayoutParams(dp(48), dp(48), Gravity.END or Gravity.CENTER_VERTICAL))
     }
 
-    /** @param shared 是否從分享選單進入；分享進入時不連網檢查更新，只依快取恢復小紅點。 */
-    private fun setupUpdates(shared: Boolean) {
-        if (!showUpdateButton) return
-        val updater = Updater.get(this)
-        refreshUpdateDot()
-        if (!shared) {
-            updater.checkQuietly { has -> if (!isDestroyed) updateDot?.visibility = if (has) View.VISIBLE else View.GONE }
-        }
+    private fun openSettings() {
+        startActivity(
+            Intent(this, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_FROM_SHARE, launchedFromShare || fromShare)
+        )
     }
 
-    private fun refreshUpdateDot() {
-        val dot = updateDot ?: return
-        dot.visibility = if (Updater.get(this).hasUpdate()) View.VISIBLE else View.GONE
+    /**
+     * 工具型 app：一般開啟主畫面時安靜檢查一次（每天最多連網一次），讓設定頁「應用程式更新」列的小紅點正確。
+     * 分享選單進入：不做任何更新檢查。
+     */
+    private fun setupUpdateCheck() {
+        if (launchedFromShare || fromShare) return
+        Updater.get(this).checkQuietly { }
     }
 
-    /** 測試用：小紅點是否顯示。 */
-    internal fun updateDotVisibleForTest() = updateDot?.visibility == View.VISIBLE
+    private fun isShareAction(i: Intent?) =
+        i?.action == Intent.ACTION_SEND || i?.action == Intent.ACTION_SEND_MULTIPLE
 
     // ---------------- 輸入來源 ----------------
 
     private fun handleIntent(i: Intent?) {
+        if (isShareAction(i)) launchedFromShare = true
         if (i?.action == Intent.ACTION_SEND && i.type?.startsWith("text/") == true) {
             val text = i.getStringExtra(Intent.EXTRA_TEXT) ?: i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
             if (text != null) {

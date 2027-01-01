@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 檢查更新：齒輪（設定樣式），避免被誤認為下載按鈕 -->
+<!-- 設定：齒輪 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="#FFCCCCCC" android:fillType="evenOdd"

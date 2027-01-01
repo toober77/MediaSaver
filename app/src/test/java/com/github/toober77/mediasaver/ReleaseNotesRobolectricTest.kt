@@ -19,7 +19,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
-/** 兩個 flavor 共用：更新說明的自動顯示與手動入口。 */
+/** 兩個 flavor 共用：更新說明的自動顯示；手動入口改由 lib 更新視窗顯示本版更新內容。 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class ReleaseNotesRobolectricTest {
@@ -28,9 +28,9 @@ class ReleaseNotesRobolectricTest {
     private val controllers = mutableListOf<ActivityController<MainActivity>>()
 
     private val expected = listOf(
-        "• 新增更新說明",
-        "• 檢查更新改用共用元件，下載進度和安裝引導更穩定",
-        "• GitHub 專案改名為 toober77/MediaSaver",
+        "• 新增設定頁，更新入口移到設定頁最下方「應用程式更新」",
+        "• 更新元件升級到 v1.1.1，更新視窗直接顯示本版說明與 GitHub 頁面",
+        "• 移除主畫面右上角更新圖示與「查看更新說明」按鈕",
     ).joinToString("\n")
 
     @Before fun setup() {
@@ -131,41 +131,22 @@ class ReleaseNotesRobolectricTest {
         assertTrue(showingDialogs().isEmpty())
     }
 
-    @Test fun manualEntryOpensReleaseNotes() {
+    @Test fun mainScreenNoLongerHasManualReleaseNotesEntry() {
         notesPrefs.edit().putLong("seen_version_code", currentVersion()).commit()
         val a = launch(launcher()).get()
-        assertTrue(showingDialogs().isEmpty())
-        openManual(a)
-        assertNotesShown()
+        val texts = allViews(a.window.decorView).filterIsInstance<TextView>().map { it.text.toString() }
+        assertTrue("manual entry removed: $texts", texts.none { it == "查看更新說明" })
     }
 
-    @Test fun manualEntryWorksWhenOpenedFromShare() {
-        val a = launch(share()).get()
-        assertTrue(showingDialogs().isEmpty())
-        openManual(a)
-        assertNotesShown()
-    }
-
-    @Test fun manualEntryHiddenWhileShowingImagesAndReturnsWhenCleared() {
+    @Test fun updateDialogShowsCurrentReleaseNotes() {
         notesPrefs.edit().putLong("seen_version_code", currentVersion()).commit()
         val a = launch(launcher()).get()
-        val entry = entry(a)
-        assertTrue(entry.isShown)
-        a.showImagesForTest(listOf(PostImage("test", "example.invalid")), "test")
-        assertEquals(View.GONE, entry.visibility)
-        a.showImagesForTest(emptyList(), "test")
-        assertEquals(View.VISIBLE, entry.visibility)
-    }
-
-    private fun entry(a: MainActivity): TextView =
-        allViews(a.window.decorView).filterIsInstance<TextView>()
-            .single { it.text.toString() == "查看更新說明" }
-
-    private fun openManual(a: MainActivity) {
-        val e = entry(a)
-        assertTrue("entry visible", e.isShown)
-        assertTrue(e.isClickable)
-        e.performClick()
+        com.github.toober77.appupdater.Updater.get(a).showDialog(a)
         idle()
+        val d = showingDialogs().single()
+        val end = System.currentTimeMillis() + 5000
+        while (System.currentTimeMillis() < end && dialogTexts(d).none { it.contains("新增設定頁") }) { idle(); Thread.sleep(20) }
+        val texts = dialogTexts(d)
+        assertTrue("current notes shown in update dialog: $texts", texts.any { it.contains(expected) })
     }
 }
