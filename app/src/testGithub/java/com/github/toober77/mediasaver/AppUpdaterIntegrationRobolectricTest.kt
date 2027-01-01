@@ -146,10 +146,10 @@ class AppUpdaterIntegrationRobolectricTest {
         val d: Dialog? = ShadowDialog.getLatestDialog()
         assertNotNull("dialog opened", d)
         assertTrue(d!!.isShowing)
-        waitFor { texts(d.window!!.decorView).any { it.contains("新增設定頁") } }
+        waitFor { texts(d.window!!.decorView).any { it.contains("支援 Android 16") } }
         val t = texts(d.window!!.decorView)
         assertTrue("lib dialog title: $t", t.contains(app.getString(com.github.toober77.appupdater.R.string.appupdater_title)))
-        assertTrue("current notes in dialog: $t", t.any { it.contains("新增設定頁") })
+        assertTrue("current notes in dialog: $t", t.any { it.contains("支援 Android 16") })
         assertTrue("GitHub link in dialog: $t", t.any { it == "GitHub" })
     }
 

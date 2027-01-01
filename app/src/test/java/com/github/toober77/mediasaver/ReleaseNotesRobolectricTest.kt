@@ -28,9 +28,8 @@ class ReleaseNotesRobolectricTest {
     private val controllers = mutableListOf<ActivityController<MainActivity>>()
 
     private val expected = listOf(
-        "• 新增設定頁，更新入口移到設定頁最下方「應用程式更新」",
-        "• 更新元件升級到 v1.1.1，更新視窗直接顯示本版說明與 GitHub 頁面",
-        "• 移除主畫面右上角更新圖示與「查看更新說明」按鈕",
+        "• 支援 Android 16（targetSdk 36）",
+        "• 調整影片裁切畫面的返回處理，配合 Android 16 的預測返回",
     ).joinToString("\n")
 
     @Before fun setup() {
@@ -145,7 +144,7 @@ class ReleaseNotesRobolectricTest {
         idle()
         val d = showingDialogs().single()
         val end = System.currentTimeMillis() + 5000
-        while (System.currentTimeMillis() < end && dialogTexts(d).none { it.contains("新增設定頁") }) { idle(); Thread.sleep(20) }
+        while (System.currentTimeMillis() < end && dialogTexts(d).none { it.contains("支援 Android 16") }) { idle(); Thread.sleep(20) }
         val texts = dialogTexts(d)
         assertTrue("current notes shown in update dialog: $texts", texts.any { it.contains(expected) })
     }

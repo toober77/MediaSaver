@@ -110,5 +110,5 @@
     <string name="edit_video">裁切影片</string>
     <string name="settings">設定</string>
     <string name="back">返回</string>
-    <string name="release_notes">• 新增設定頁，更新入口移到設定頁最下方「應用程式更新」\n• 更新元件升級到 v1.1.1，更新視窗直接顯示本版說明與 GitHub 頁面\n• 移除主畫面右上角更新圖示與「查看更新說明」按鈕</string>
+    <string name="release_notes">• 支援 Android 16（targetSdk 36）\n• 調整影片裁切畫面的返回處理，配合 Android 16 的預測返回</string>
 </resources>

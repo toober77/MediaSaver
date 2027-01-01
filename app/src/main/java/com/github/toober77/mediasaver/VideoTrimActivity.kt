@@ -334,15 +334,10 @@ class VideoTrimActivity : Activity(), TextureView.SurfaceTextureListener {
         finish()
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        cancelled = true
-        @Suppress("DEPRECATION")
-        super.onBackPressed()
-    }
-
     override fun onPause() {
         super.onPause()
+        // Android 16 預測返回不再呼叫 onBackPressed；離開畫面時統一在這裡中斷下載，保留系統返回動畫
+        if (isFinishing) cancelled = true
         stopPreview()
     }
 

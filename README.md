@@ -164,7 +164,7 @@ Android 10 以上不需要任何儲存權限；Android 9 會在第一次儲存�
 - 歐盟地區若仍被導到同意頁，會提示先用瀏覽器開啟 YouTube 並同意。
 
 ## 自行編譯
-需要 JDK 17 與 Android SDK（platform 35）。
+需要 JDK 17 與 Android SDK（platform 36、build-tools 36.0.0）。
 
 檢查更新使用共用 library [AppUpdater](https://github.com/toober77/AppUpdater)（git submodule，放在 `AppUpdater/`，固定在 tag v1.1.1），clone 時要一起下載：
 ```sh

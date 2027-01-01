@@ -10,11 +10,14 @@ appUpdaterApp {
 }
 android {
     namespace = "com.github.toober77.mediasaver"
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
     defaultConfig {
         applicationId = "com.github.toober77.mediasaver"
         minSdk = 28
-        versionCode = 19
-        versionName = "2.2.0"
+        targetSdk = 36
+        versionCode = 20
+        versionName = "2.2.1"
     }
     buildTypes {
         release {
